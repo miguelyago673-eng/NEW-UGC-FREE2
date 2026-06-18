@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@workspace/replit-auth-web";
 import NotFound from "@/pages/not-found";
+import Profile from "@/pages/profile";
 
 const queryClient = new QueryClient();
 
@@ -13,9 +14,7 @@ function Home() {
   if (isLoading) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <p className="text-sm text-gray-500">Carregando...</p>
-        </div>
+        <p className="text-sm text-gray-500">Carregando...</p>
       </div>
     );
   }
@@ -29,12 +28,20 @@ function Home() {
             <p className="text-sm text-gray-600">
               Olá, {user?.firstName ?? user?.email ?? "usuário"}!
             </p>
-            <button
-              onClick={logout}
-              className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
-            >
-              Sair
-            </button>
+            <div className="flex gap-3 justify-center">
+              <a
+                href="/perfil"
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm inline-block"
+              >
+                Ver perfil
+              </a>
+              <button
+                onClick={logout}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors text-sm"
+              >
+                Sair
+              </button>
+            </div>
           </>
         ) : (
           <>
@@ -56,6 +63,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/perfil" component={Profile} />
       <Route component={NotFound} />
     </Switch>
   );
