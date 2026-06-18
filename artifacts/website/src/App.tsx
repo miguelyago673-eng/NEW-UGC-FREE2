@@ -2,16 +2,51 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@workspace/replit-auth-web";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
 
 function Home() {
+  const { user, isLoading, isAuthenticated, login, logout } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <p className="text-sm text-gray-500">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Replit Agent is building...</h1>
-        <p className="mt-2 text-sm text-gray-600">Your app will appear here once it's ready.</p>
+      <div className="text-center space-y-4">
+        <h1 className="text-2xl font-bold text-gray-900">Bem-vindo!</h1>
+        {isAuthenticated ? (
+          <>
+            <p className="text-sm text-gray-600">
+              Olá, {user?.firstName ?? user?.email ?? "usuário"}!
+            </p>
+            <button
+              onClick={logout}
+              className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
+            >
+              Sair
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-gray-600">Faça login para continuar.</p>
+            <button
+              onClick={login}
+              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            >
+              Entrar
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
