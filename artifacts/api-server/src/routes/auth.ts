@@ -18,6 +18,7 @@ import {
   ISSUER_URL,
   type SessionData,
 } from "../lib/auth";
+import { alertLogin, alertLogout, alertAuthFailure } from "../lib/discord-alerts";
 
 const OIDC_COOKIE_TTL = 10 * 60 * 1000;
 
@@ -147,6 +148,7 @@ router.get("/callback", async (req: Request, res: Response) => {
       idTokenExpected: true,
     });
   } catch {
+    alertAuthFailure("Token OIDC inválido", req.ip);
     res.redirect("/api/login");
     return;
   }
@@ -184,6 +186,7 @@ router.get("/callback", async (req: Request, res: Response) => {
 
   const sid = await createSession(sessionData);
   setSessionCookie(res, sid);
+  alertLogin(dbUser);
   res.redirect(returnTo);
 });
 
@@ -192,6 +195,7 @@ router.get("/logout", async (req: Request, res: Response) => {
   const origin = getOrigin(req);
 
   const sid = getSessionId(req);
+  if (req.isAuthenticated()) alertLogout(req.user.id);
   await clearSession(res, sid);
 
   const endSessionUrl = oidc.buildEndSessionUrl(config, {
